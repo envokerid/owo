@@ -70,7 +70,9 @@ import {
   updateWorkspaceRole,
   getPersonName,
   doMergeAccounts,
-  assignableRoles
+  assignableRoles,
+  assertString,
+  assertOptionalString
 } from './utils'
 
 // Note: it is IMPORTANT to always destructure params passed here to avoid sending extra params
@@ -767,9 +769,12 @@ export async function getIntegration (
   const isAllowedService = verifyAllowedServices(integrationServices, extra, false)
   const { socialId, kind, workspaceUuid } = params
 
-  if (kind == null || kind === '' || socialId == null || socialId === '' || workspaceUuid === undefined) {
+  if (workspaceUuid === undefined) {
     throw new PlatformError(new Status(Severity.ERROR, platform.status.BadRequest, {}))
   }
+  assertString(socialId)
+  assertString(kind)
+  assertOptionalString(workspaceUuid)
 
   if (!isAllowedService) {
     const existingSocialId = await db.socialId.findOne({ _id: socialId, personUuid: account, verifiedOn: { $gt: 0 } })
@@ -791,16 +796,13 @@ export async function addIntegrationSecret (
 ): Promise<void> {
   const { extra, account } = decodeTokenVerbose(ctx, token)
   const { socialId, kind, workspaceUuid, key, secret } = params
-  if (
-    kind == null ||
-    kind === '' ||
-    socialId == null ||
-    socialId === '' ||
-    workspaceUuid === undefined ||
-    key == null
-  ) {
+  if (workspaceUuid === undefined) {
     throw new PlatformError(new Status(Severity.ERROR, platform.status.BadRequest, {}))
   }
+  assertString(socialId)
+  assertString(kind)
+  assertOptionalString(workspaceUuid)
+  assertString(key, true)
 
   const existingIntegration = await findExistingIntegration(account, db, params, extra)
   if (existingIntegration == null) {
@@ -825,16 +827,13 @@ export async function updateIntegrationSecret (
 ): Promise<void> {
   const { extra, account } = decodeTokenVerbose(ctx, token)
   const { socialId, kind, workspaceUuid, key, secret } = params
-  if (
-    kind == null ||
-    kind === '' ||
-    socialId == null ||
-    socialId === '' ||
-    workspaceUuid === undefined ||
-    key == null
-  ) {
+  if (workspaceUuid === undefined) {
     throw new PlatformError(new Status(Severity.ERROR, platform.status.BadRequest, {}))
   }
+  assertString(socialId)
+  assertString(kind)
+  assertOptionalString(workspaceUuid)
+  assertString(key, true)
 
   const existingIntegration = await findExistingIntegration(account, db, params, extra)
   if (existingIntegration == null) {
@@ -859,16 +858,13 @@ export async function deleteIntegrationSecret (
 ): Promise<void> {
   const { extra, account } = decodeTokenVerbose(ctx, token)
   const { socialId, kind, workspaceUuid, key } = params
-  if (
-    kind == null ||
-    kind === '' ||
-    socialId == null ||
-    socialId === '' ||
-    workspaceUuid === undefined ||
-    key == null
-  ) {
+  if (workspaceUuid === undefined) {
     throw new PlatformError(new Status(Severity.ERROR, platform.status.BadRequest, {}))
   }
+  assertString(socialId)
+  assertString(kind)
+  assertOptionalString(workspaceUuid)
+  assertString(key, true)
 
   const existingIntegration = await findExistingIntegration(account, db, params, extra)
   if (existingIntegration == null) {
@@ -895,16 +891,13 @@ export async function getIntegrationSecret (
   verifyAllowedServices(integrationServices, extra)
   const { socialId, kind, workspaceUuid, key } = params
 
-  if (
-    kind == null ||
-    kind === '' ||
-    socialId == null ||
-    socialId === '' ||
-    workspaceUuid === undefined ||
-    key == null
-  ) {
+  if (workspaceUuid === undefined) {
     throw new PlatformError(new Status(Severity.ERROR, platform.status.BadRequest, {}))
   }
+  assertString(socialId)
+  assertString(kind)
+  assertOptionalString(workspaceUuid)
+  assertString(key, true)
   const existing = await db.integrationSecret.findOne({ socialId, kind, workspaceUuid, key })
 
   return existing
