@@ -21,11 +21,11 @@ import core, {
   type SessionData,
   type Tx,
   type TxCreateDoc,
+  type TxMixin,
   type TxUpdateDoc,
   TxFactory,
   type TypeIdentifier
 } from '@hcengineering/core'
-import { type TxMixin } from '@hcengineering/core/src'
 import {
   BaseMiddleware,
   type Middleware,
