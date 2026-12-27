@@ -16,6 +16,7 @@
 
 import { Analytics } from '@hcengineering/analytics'
 import core, {
+  concatLink,
   type Account,
   AccountRole,
   type AnyAttribute,
@@ -890,6 +891,19 @@ export function isSpaceClass (_class: Ref<Class<Doc>>): boolean {
   return client.getHierarchy().isDerived(_class, core.class.Space)
 }
 
+/**
+ * Path covering all thumbnail URLs of the given workspace, and only of that workspace.
+ *
+ * @public
+ */
+export function getThumbnailCookiePath (workspace: string): string {
+  const previewUrl = getMetadata(plugin.metadata.PreviewUrl) ?? ''
+  const frontUrl = getMetadata(plugin.metadata.FrontUrl) ?? window.location.origin
+  const url =
+    previewUrl !== '' ? concatLink(previewUrl, `/thumbnail/${workspace}`) : concatLink(frontUrl, `/files/${workspace}`)
+  return new URL(url, window.location.href).pathname
+}
+
 export function setPresentationCookie (token: string, workspaceUuid: WorkspaceUuid): void {
   const cookieName = encodeURIComponent(plugin.metadata.Token.replaceAll(':', '-'))
   const cookieValue = encodeURIComponent(token)
@@ -901,8 +915,10 @@ export function setPresentationCookie (token: string, workspaceUuid: WorkspaceUu
       path = storage.getCookiePath(workspaceUuid)
     } catch {}
 
-    const normalized = path.startsWith('/') ? path : `/${path}`
-    document.cookie = `${cookieName}=${cookieValue}; path=${normalized}`
+    for (const it of new Set([path, getThumbnailCookiePath(workspaceUuid)])) {
+      const normalized = it.startsWith('/') ? it : `/${it}`
+      document.cookie = `${cookieName}=${cookieValue}; path=${normalized}`
+    }
   }
 }
 
