@@ -12,28 +12,40 @@ const moduleArgs = ['--module', 'preserve', '--moduleResolution', 'bundler']
 // decorated methods whose parameter types are imported without "type".
 const emitArgs = ['--emitDecoratorMetadata', 'false']
 
-/**
- * Type checks the project in cwd. Resolves to a list of errors, empty when the check passed.
- */
-function runTsrs(args, { cwd = process.cwd(), signal } = {}) {
+function execTsrs(args, { cwd, signal }) {
   const tsrsArgs = [tsrsBin, '-p', 'tsconfig.json', '--pretty', 'false', '--incremental', 'false', ...moduleArgs, ...emitArgs, ...args]
   return new Promise((resolvePromise) => {
     execFile(process.execPath, tsrsArgs, { cwd, signal, maxBuffer: Infinity }, (error, stdout, stderr) => {
-      if (error == null) {
-        resolvePromise([])
-        return
-      }
-      const errors = stdout
-        .split(/\r?\n(?=\S)/)
-        .map((it) => it.trimEnd())
-        .filter((it) => it !== '')
-        .map((it) => it.replace(/^(.+?)(?=\(\d+,\d+\): )/, (file) => resolve(cwd, file)))
-      if (errors.length === 0) {
-        errors.push(`tsrs failed: ${stderr.trim() || error.message}`)
-      }
-      resolvePromise(errors)
+      resolvePromise({ error, stdout, stderr })
     })
   })
 }
 
-module.exports = { runTsrs }
+/**
+ * Type checks the project in cwd. Resolves to a list of errors, empty when the check passed.
+ */
+async function runTsrs(args, { cwd = process.cwd(), signal } = {}) {
+  const { error, stdout, stderr } = await execTsrs(args, { cwd, signal })
+  if (error == null) return []
+  const errors = stdout
+    .split(/\r?\n(?=\S)/)
+    .map((it) => it.trimEnd())
+    .filter((it) => it !== '')
+    .map((it) => it.replace(/^(.+?)(?=\(\d+,\d+\): )/, (file) => resolve(cwd, file)))
+  if (errors.length === 0) {
+    errors.push(`tsrs failed: ${stderr.trim() || error.message}`)
+  }
+  return errors
+}
+
+/**
+ * Resolves to the files the tsconfig in cwd includes, without the files they import.
+ * Empty when the config is not valid, runTsrs reports the reason.
+ */
+async function getProjectFiles(cwd) {
+  const { error, stdout } = await execTsrs(['--showConfig'], { cwd })
+  if (error != null) return []
+  return (JSON.parse(stdout).files ?? []).map((file) => resolve(cwd, file))
+}
+
+module.exports = { runTsrs, getProjectFiles }

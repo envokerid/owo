@@ -1,5 +1,5 @@
 const { join } = require('path')
-const { runTsrs } = require('./tsrs')
+const { runTsrs, getProjectFiles } = require('./tsrs')
 
 const PLUGIN = 'TsrsWebpackPlugin'
 
@@ -14,6 +14,7 @@ class TsrsWebpackPlugin {
     let watching = false
     let abortController
     let check = Promise.resolve([])
+    let projectFiles = Promise.resolve([])
 
     compiler.hooks.watchRun.tap(PLUGIN, () => {
       watching = true
@@ -24,11 +25,14 @@ class TsrsWebpackPlugin {
       abortController?.abort()
       abortController = new AbortController()
       check = runTsrs(['--noEmit'], { cwd: compiler.context, signal: abortController.signal })
+      projectFiles = getProjectFiles(compiler.context)
     })
 
     compiler.hooks.afterCompile.tapPromise(PLUGIN, async (compilation) => {
       if (compilation.compiler !== compiler) return
       compilation.fileDependencies.add(join(compiler.context, 'tsconfig.json'))
+      // webpack does not load declaration files, so watch what the tsconfig includes. The folder is for new files.
+      compilation.fileDependencies.addAll(await projectFiles)
       compilation.contextDependencies.add(join(compiler.context, 'src'))
       if (watching) return
       for (const error of await check) {
