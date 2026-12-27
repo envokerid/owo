@@ -17,7 +17,7 @@ import config from './config.js'
 import { runAgent } from './agent.js'
 
 export const start = async (): Promise<void> => {
-  console.log('Starting love worker', config)
+  console.log('Starting love worker', { sttProvider: config.SttProvider })
 
   runAgent()
   const onClose = (): void => {}
