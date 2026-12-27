@@ -80,6 +80,8 @@ export const isRecordingAvailable = writable<boolean>(false)
 export const isFullScreen = writable<boolean>(false)
 export const isShareWithSound = writable<boolean>(false)
 
+const LIVEKIT_CLOUD_EDITION = 1
+
 export const krispProcessor = KrispNoiseFilter()
 export let blurProcessor: ProcessorWrapper<BackgroundOptions> | undefined
 let localVideo: LocalVideoTrack | undefined
@@ -94,6 +96,10 @@ async function setKrispProcessor (pub: LocalTrackPublication): Promise<void> {
   if (pub.track instanceof LocalAudioTrack) {
     if (!isKrispNoiseFilterSupported()) {
       console.warn('enhanced noise filter is currently not supported on this browser')
+      return
+    }
+    if (lk.serverInfo?.edition !== LIVEKIT_CLOUD_EDITION) {
+      console.log('enhanced noise filter is only available on LiveKit Cloud')
       return
     }
     try {
