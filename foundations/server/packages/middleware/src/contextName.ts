@@ -17,6 +17,7 @@ import core, {
   registerOperationLog,
   updateOperationLog,
   type DomainParams,
+  type DomainResult,
   type MeasureContext,
   type Metrics,
   type OperationDomain,
@@ -25,7 +26,6 @@ import core, {
   type Tx,
   type TxApplyIf
 } from '@hcengineering/core'
-import type { DomainResult } from '@hcengineering/core/src'
 import type { Middleware, PipelineContext, TxMiddlewareResult } from '@hcengineering/server-core'
 import { BaseMiddleware } from '@hcengineering/server-core'
 
