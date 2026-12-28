@@ -10,7 +10,7 @@ echo "Running account on port: ${port}"
 export DB_URL="mongodb://localhost:27018"
 # DB_URL=postgresql://postgres:example@localhost:5432,
 # DB_URL=postgresql://root@huly.local:26257/defaultdb?sslmode=disable,
-export SERVER_SECRET="secret"
+: "${SERVER_SECRET:?Set it to the value your local stack uses}"
 export REGION_INFO="|America;europe|"
 export TRANSACTOR_URL="ws://transactor:3334;ws://localhost:3334,ws://transactor-europe:3335;ws://localhost:3335;europe,"
 export ACCOUNTS_URL="http://localhost:${port}"

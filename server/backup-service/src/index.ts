@@ -24,7 +24,7 @@ import { backupService, doBackupWorkspace } from '@hcengineering/server-backup'
 import serverClientPlugin from '@hcengineering/server-client'
 import { type DbConfiguration, type PipelineFactory, type StorageAdapter } from '@hcengineering/server-core'
 import { buildStorageFromConfig, createStorageFromConfig, storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken, { generateToken } from '@hcengineering/server-token'
+import serverToken, { generateToken, requireTokenSecret } from '@hcengineering/server-token'
 import { config as _config } from './config'
 
 export function startBackup (
@@ -39,7 +39,7 @@ export function startBackup (
   ) => DbConfiguration
 ): void {
   const config = _config()
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'backup')
   setMetadata(serverClientPlugin.metadata.Endpoint, config.AccountsURL)
   setMetadata(serverClientPlugin.metadata.UserAgent, config.ServiceID)
@@ -96,7 +96,7 @@ export async function backupWorkspace (
   onFinish?: (backupStorage: StorageAdapter, workspaceStorage: StorageAdapter) => Promise<void>
 ): Promise<boolean> {
   const config = _config()
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'backup')
   setMetadata(serverClientPlugin.metadata.Endpoint, config.AccountsURL)
   setMetadata(serverClientPlugin.metadata.UserAgent, config.ServiceID)

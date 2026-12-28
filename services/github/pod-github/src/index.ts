@@ -7,14 +7,14 @@ import { SplitLogger, configureAnalytics, createOpenTelemetryMetricsContext } fr
 import { newMetrics } from '@hcengineering/core'
 import { setMetadata } from '@hcengineering/platform'
 import { initStatisticsContext, loadBrandingMap } from '@hcengineering/server-core'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 import config from './config'
 import { start } from './server'
 
 // Load and inc startID, to have easy logs.
 
-setMetadata(serverToken.metadata.Secret, config.ServerSecret)
+setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.ServerSecret, 'SERVER_SECRET'))
 setMetadata(serverToken.metadata.Service, 'github')
 
 configureAnalytics('github', process.env.VERSION ?? '0.7.0')

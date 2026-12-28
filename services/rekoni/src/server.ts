@@ -17,7 +17,7 @@ import { createOpenTelemetryMetricsContext, SplitLogger } from '@hcengineering/a
 import { newMetrics } from '@hcengineering/core'
 import { setMetadata } from '@hcengineering/platform'
 import { initStatisticsContext } from '@hcengineering/server-core'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import bodyParser from 'body-parser'
 import cors from 'cors'
 import express from 'express'
@@ -47,7 +47,7 @@ const extractToken = (header: IncomingHttpHeaders): any => {
 export const startServer = async (): Promise<void> => {
   const app = express()
 
-  setMetadata(serverToken.metadata.Secret, process.env.SECRET)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(process.env.SECRET, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'rekoni')
   const ctx = initStatisticsContext('rekoni', {
     factory: () =>
@@ -129,7 +129,7 @@ export const startServer = async (): Promise<void> => {
     const token = extractToken(req.headers)
     decode(token)
     const params = req.body
-    console.log('recognize from', params.fileUrl)
+    ctx.info('recognize from', { url: params.fileUrl })
 
     const contentType = req.body.type as string
     const name = req.body.name as string

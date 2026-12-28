@@ -23,7 +23,7 @@ import { setMetadata } from '@hcengineering/platform'
 import serverClient, { getAccountClient } from '@hcengineering/server-client'
 import { initStatisticsContext, type StorageConfiguration } from '@hcengineering/server-core'
 import { buildStorageFromConfig, storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken, { decodeToken } from '@hcengineering/server-token'
+import serverToken, { decodeToken, requireTokenSecret } from '@hcengineering/server-token'
 import { type IncomingHttpHeaders } from 'http'
 import { join } from 'path'
 
@@ -58,7 +58,7 @@ export const main = async (): Promise<void> => {
 
   setMetadata(serverClient.metadata.Endpoint, config.AccountsURL)
   setMetadata(serverClient.metadata.UserAgent, config.ServiceID)
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'gmail')
 
   const storageConfig: StorageConfiguration = storageConfigFromEnv()

@@ -236,7 +236,7 @@ Hulypulse uses bearer JWT token authetication. At the moment, it will accept any
 The following environment variables are used to configure hulypulse:
    - ```HULY_BIND_HOST```: host to bind the server to (default: 0.0.0.0)
    - ```HULY_BIND_PORT```: port to bind the server to (default: 8094)
-   - ```HULY_TOKEN_SECRET```: secret used to sign JWT tokens (default: secret)
+   - ```HULY_TOKEN_SECRET```: secret used to sign JWT tokens (required, the service refuses the publicly known value "secret")
    - ```HULY_BACKEND```: storage backend "redis" or "memory" (default: "redis")
    - ```HULY_REDIS_URLS```: redis connection string (default: redis://huly.local:6379)
    - ```HULY_REDIS_PASSWORD```: redis password (default: "&lt;invalid&gt;")

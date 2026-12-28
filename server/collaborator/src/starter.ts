@@ -15,7 +15,7 @@
 //
 
 import { setMetadata } from '@hcengineering/platform'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 
 import type { MeasureContext } from '@hcengineering/core'
 import serverClient from '@hcengineering/server-client'
@@ -25,7 +25,7 @@ import config from './config'
 import { start } from './server'
 
 export async function startCollaborator (ctx: MeasureContext, onClose?: () => void): Promise<void> {
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'collaborator')
   setMetadata(serverClient.metadata.UserAgent, config.ServiceID)
   setMetadata(serverClient.metadata.Endpoint, config.AccountsUrl)

@@ -24,7 +24,7 @@ import { setMetadata } from '@hcengineering/platform'
 import serverClient from '@hcengineering/server-client'
 import { initStatisticsContext, StorageConfig, StorageConfiguration } from '@hcengineering/server-core'
 import { storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken, { decodeToken, Token } from '@hcengineering/server-token'
+import serverToken, { decodeToken, requireTokenSecret, Token } from '@hcengineering/server-token'
 import cors from 'cors'
 import express, { type Request } from 'express'
 import { IncomingHttpHeaders } from 'http'
@@ -59,7 +59,7 @@ function getAccountClient (token?: string): AccountClient {
 export const main = async (): Promise<void> => {
   setMetadata(serverClient.metadata.Endpoint, config.AccountsURL)
   setMetadata(serverClient.metadata.UserAgent, config.ServiceID)
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'love')
 
   const storageConfigs: StorageConfiguration = storageConfigFromEnv()

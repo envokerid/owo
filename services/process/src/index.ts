@@ -20,7 +20,7 @@ import { getPlatformQueue } from '@hcengineering/kafka'
 import { setMetadata } from '@hcengineering/platform'
 import { initStatisticsContext, QueueTopic } from '@hcengineering/server-core'
 import { ProcessMessage } from '@hcengineering/server-process'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 import config from './config'
 import { prepare } from './init'
@@ -45,7 +45,7 @@ async function main (): Promise<void> {
   })
 
   Analytics.setTag('application', SERVICE_NAME)
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, SERVICE_NAME)
 
   const queue = getPlatformQueue(SERVICE_NAME, config.QueueRegion)

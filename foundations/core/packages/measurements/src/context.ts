@@ -2,6 +2,7 @@
 
 import { platformNow, platformNowDiff } from '.'
 import { childMetrics, newMetrics, updateMeasure } from './metrics'
+import { redactForLog } from './redaction'
 import {
   type FullParamsType,
   type MeasureContext,
@@ -14,40 +15,34 @@ import {
   type WithOptions
 } from './types'
 
-const errorPrinter = ({ message, stack, ...rest }: Error): object => ({
-  message,
-  stack,
-  ...rest
-})
-function replacer (value: any): any {
-  return value instanceof Error ? errorPrinter(value) : value
-}
-
 export const consoleLogger = (logParams: Record<string, any>): MeasureLogger => ({
   info: (msg, args) => {
     console.info(
-      msg,
+      redactForLog(msg),
       ...Object.entries({ ...(args ?? {}), ...(logParams ?? {}) }).map(
-        (it) => `${it[0]}=${JSON.stringify(replacer(it[1]))}`
+        (it) => `${it[0]}=${JSON.stringify(redactForLog(it[1], it[0]))}`
       )
     )
   },
   error: (msg, args) => {
     console.error(
-      msg,
+      redactForLog(msg),
       ...Object.entries({ ...(args ?? {}), ...(logParams ?? {}) }).map(
-        (it) => `${it[0]}=${JSON.stringify(replacer(it[1]))}`
+        (it) => `${it[0]}=${JSON.stringify(redactForLog(it[1], it[0]))}`
       )
     )
   },
   warn: (msg, args) => {
-    console.warn(msg, ...Object.entries(args ?? {}).map((it) => `${it[0]}=${JSON.stringify(replacer(it[1]))}`))
+    console.warn(
+      redactForLog(msg),
+      ...Object.entries(args ?? {}).map((it) => `${it[0]}=${JSON.stringify(redactForLog(it[1], it[0]))}`)
+    )
   },
   debug: (msg, args) => {
     console.debug(
-      msg,
+      redactForLog(msg),
       ...Object.entries({ ...(args ?? {}), ...(logParams ?? {}) }).map(
-        (it) => `${it[0]}=${JSON.stringify(replacer(it[1]))}`
+        (it) => `${it[0]}=${JSON.stringify(redactForLog(it[1], it[0]))}`
       )
     )
   },

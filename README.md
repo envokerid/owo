@@ -214,6 +214,14 @@ rush docker:build   # Will build Docker containers for all applications in the l
 rush docker:up # Will set up all the containers
 ```
 
+The containers need a `SERVER_SECRET` in your environment and don't start without one. It signs every login, so choose your own value, keep it, and use the same one for services and tools you run outside Docker. Changing it signs everyone out.
+
+```bash
+export SERVER_SECRET=$(openssl rand -hex 32)
+```
+
+Service images refuse to start with a secret published in this repository, such as `secret`. When you deploy them yourself, set the same value for every service. Most read `SERVER_SECRET` or `SECRET`; hulylake, hulykvs, hulygun and hulypulse read `HULY_TOKEN_SECRET`, and stream reads `STREAM_SERVER_SECRET`.
+
 Be aware `rush docker:build` will automatically execute all required phases like build, bundle, package.
 
 > **Note:** For resource-constrained machines, you can use the minified variants `rush docker:min` and `rush docker:up:min` to build and run only the required services (excludes hulypulse, redis, process, backup, rating, preview, link-preview, elastic, fulltext, payment, stats, print, sign, hulygun, hulykvs).

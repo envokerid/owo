@@ -15,7 +15,7 @@
 import { setMetadata } from '@hcengineering/platform'
 import serverClient, { withRetry } from '@hcengineering/server-client'
 import { initStatisticsContext } from '@hcengineering/server-core'
-import serverToken, { generateToken } from '@hcengineering/server-token'
+import serverToken, { generateToken, requireTokenSecret } from '@hcengineering/server-token'
 
 import { getClient as getAccountClient } from '@hcengineering/account-client'
 import { createOpenTelemetryMetricsContext, SplitLogger } from '@hcengineering/analytics-service'
@@ -30,7 +30,7 @@ import { getAccountUuid } from './utils/account'
 import { updateDeepgramBilling } from './billing'
 
 export const start = async (): Promise<void> => {
-  setMetadata(serverToken.metadata.Secret, config.ServerSecret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.ServerSecret, 'SERVER_SECRET'))
   setMetadata(serverToken.metadata.Service, 'ai-bot-service')
   setMetadata(serverClient.metadata.UserAgent, config.ServiceID)
   setMetadata(serverClient.metadata.Endpoint, config.AccountsURL)

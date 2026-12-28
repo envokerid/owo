@@ -354,7 +354,7 @@ export function getPlatformQueue (serviceId: string, region?: string): PlatformQ
 }
 
 export function createPlatformQueue (config: QueueConfig): PlatformQueue {
-  console.info({ message: 'Using queue', config })
+  console.info({ message: 'Using queue', brokers: config.brokers.length, region: config.region })
 
   return new PlatformQueueImpl(
     new Kafka({

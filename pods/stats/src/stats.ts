@@ -13,7 +13,7 @@ import {
   type ServiceStatistics,
   type WorkspaceStatistics
 } from '@hcengineering/server-core'
-import serverToken, { decodeToken } from '@hcengineering/server-token'
+import serverToken, { decodeToken, requireTokenSecret } from '@hcengineering/server-token'
 import cors from '@koa/cors'
 import type { IncomingHttpHeaders } from 'http'
 import Koa from 'koa'
@@ -58,7 +58,7 @@ export function serveStats (ctx: MeasureContext, onClose?: () => void): void {
     process.exit(1)
   }
 
-  setMetadata(serverToken.metadata.Secret, serverSecret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(serverSecret, 'SERVER_SECRET'))
   setMetadata(serverToken.metadata.Service, 'stats')
 
   const statistics = new Map<string, ServiceStatisticsEx>()

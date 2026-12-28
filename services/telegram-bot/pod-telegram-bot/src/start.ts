@@ -21,7 +21,7 @@ import { setMetadata } from '@hcengineering/platform'
 import serverClient from '@hcengineering/server-client'
 import { initStatisticsContext, QueueTopic } from '@hcengineering/server-core'
 import { TelegramQueueMessage, TelegramQueueMessageType } from '@hcengineering/server-telegram'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 
 import config from './config'
@@ -48,7 +48,7 @@ configureAnalytics('telegram-bot-service', process.env.VERSION ?? '0.7.0')
 Analytics.setTag('application', 'telegram-bot-service')
 
 export const start = async (): Promise<void> => {
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'telegram-bot-service')
   setMetadata(serverClient.metadata.Endpoint, config.AccountsUrl)
   setMetadata(serverClient.metadata.UserAgent, config.ServiceId)

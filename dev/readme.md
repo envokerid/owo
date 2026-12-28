@@ -6,6 +6,7 @@
 rush build
 rush bundle
 rush docker:build
+export SERVER_SECRET=$(openssl rand -hex 32) # keep this value, see README.md in the root folder
 docker compose up -d --force-recreate
 ```
 

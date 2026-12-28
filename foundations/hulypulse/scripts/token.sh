@@ -1,10 +1,9 @@
 #!/bin/bash
 
-CONFIG_PATH="../src/config/default.toml"
-SECRET=$(grep '^token_secret' "$CONFIG_PATH" | sed -E 's/.*=\s*"(.*)"/\1/') # "
+SECRET="${HULY_TOKEN_SECRET:-}"
 
 if [ -z "$SECRET" ]; then
-  echo "❌No token_secret in $CONFIG_PATH"
+  echo "❌Set HULY_TOKEN_SECRET to the value the service uses"
   exit 1
 fi
 

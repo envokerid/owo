@@ -7,7 +7,7 @@ export DB_URL=postgresql://root@localhost:26257/defaultdb?sslmode=disable
 export ACCOUNT_DB_URL=postgresql://root@localhost:26257/defaultdb?sslmode=disable
 export ACCOUNTS_URL=http://localhost:3000
 export TRANSACTOR_URL=ws://localhost:3333
-export SERVER_SECRET=secret
+export SERVER_SECRET=test-only-secret
 export QUEUE_CONFIG=huly.local:19092
 
 # Restore workspace contents in mongo/elastic

@@ -97,7 +97,7 @@ export async function createServer (ctx: MeasureContext, config: Config): Promis
         const result = await parseLinkPreviewDetails(ctx, config, url)
         res.status(200).json(result)
       } catch (err) {
-        console.error({ message: 'failed to parse link preview details', url, err })
+        ctx.error('failed to parse link preview details', { url, err })
         res.status(422).json({ message: 'Unprocessable Entity' })
       }
     })

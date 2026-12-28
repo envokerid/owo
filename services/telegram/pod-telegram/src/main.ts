@@ -4,7 +4,7 @@ import { setMetadata } from '@hcengineering/platform'
 import serverClient from '@hcengineering/server-client'
 import { initStatisticsContext, type StorageConfiguration } from '@hcengineering/server-core'
 import { buildStorageFromConfig, storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken, { decodeToken, type Token } from '@hcengineering/server-token'
+import serverToken, { decodeToken, requireTokenSecret, type Token } from '@hcengineering/server-token'
 import { IncomingHttpHeaders } from 'http'
 
 import { createOpenTelemetryMetricsContext, SplitLogger } from '@hcengineering/analytics-service'
@@ -42,7 +42,7 @@ export const main = async (): Promise<void> => {
 
   setMetadata(serverClient.metadata.Endpoint, config.AccountsURL)
   setMetadata(serverClient.metadata.UserAgent, config.ServiceID)
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'telegram')
 
   const storageConfig: StorageConfiguration = storageConfigFromEnv()

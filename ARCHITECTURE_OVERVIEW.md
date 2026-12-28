@@ -332,7 +332,7 @@ sequenceDiagram
     Front->>Account: Authenticate
     Account->>CockroachDB: Verify Credentials
     CockroachDB-->>Account: User Record
-    Account->>Account: Generate JWT Token<br/>(SERVER_SECRET=secret)
+    Account->>Account: Generate JWT Token<br/>(shared SERVER_SECRET)
     Account-->>Front: JWT Token
     Front-->>Client: Token + Workspace List
     
@@ -351,7 +351,7 @@ sequenceDiagram
     Transactor->>CockroachDB: Load User Permissions
     Transactor-->>Client: Connected
     
-    Note over Client,CockroachDB: All services share SERVER_SECRET=secret<br/>for internal authentication
+    Note over Client,CockroachDB: All services share one SERVER_SECRET<br/>for internal authentication
 ```
 
 ---
@@ -409,7 +409,7 @@ sequenceDiagram
 ## Environment Variables Summary
 
 ### Common Configuration (Shared by Most Services)
-- `SERVER_SECRET` / `SECRET`: `secret` - Shared authentication secret
+- `SERVER_SECRET` / `SECRET`: from your environment - Shared authentication secret
 - `REGION`: `cockroach` - Deployment region identifier
 - `ACCOUNTS_URL`: `http://huly.local:3000` - Account service URL
 - `STATS_URL`: `http://huly.local:4900` - Metrics collection URL
@@ -457,8 +457,8 @@ sequenceDiagram
 - `DESKTOP_UPDATES_URL`: `https://dist.huly.io`
 
 ### Authentication & Security
-- `HULY_TOKEN_SECRET`: `secret` - Token signing for Huly services
-- `SERVER_SECRET`: `secret` - Service-to-service auth
+- `HULY_TOKEN_SECRET`: from `SERVER_SECRET` in your environment - Token signing for Huly services
+- `SERVER_SECRET`: from `SERVER_SECRET` in your environment - Service-to-service auth
 - `ADMIN_EMAILS`: Admin user emails
 - `LAST_NAME_FIRST`: `true` - Name formatting preference
 

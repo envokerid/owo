@@ -28,7 +28,7 @@ import serverClientPlugin from '@hcengineering/server-client'
 import { QueueTopic, type PlatformQueue, type QueueWorkspaceMessage } from '@hcengineering/server-core'
 import serverNotification from '@hcengineering/server-notification'
 import { createStorageFromConfig, storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import toolPlugin from '@hcengineering/server-tool'
 import { WorkspaceWorker, type WorkspaceOperation } from './service'
 
@@ -109,7 +109,7 @@ export function serveWorkspaceAccount (
 
   const waitTimeout = parseInt(process.env.WAIT_TIMEOUT ?? '5000')
 
-  setMetadata(serverToken.metadata.Secret, serverSecret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(serverSecret, 'SERVER_SECRET'))
   setMetadata(serverToken.metadata.Service, 'workspace')
 
   const initWS = process.env.INIT_WORKSPACE

@@ -57,4 +57,12 @@ describe('config-parse', () => {
     expect(minio.secretKey).toEqual('minio2')
     expect((minio as any).downloadUrl).toEqual('https://front.hc.engineering')
   })
+  it.each([
+    'minio|localhost:9000?secretKey=private;localhost:9000?secretKey=private',
+    'minio|localhost:9000?secretKey=private;minio|localhost:9000?secretKey=private'
+  ])('does not show keys in errors', (env) => {
+    expect(() => {
+      parseStorageEnv(env, { default: '', storages: [] })
+    }).toThrow(/^(?!.*private).*at entry 2$/)
+  })
 })

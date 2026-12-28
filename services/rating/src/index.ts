@@ -21,7 +21,7 @@ import { join } from 'path'
 
 import { getPlatformQueue } from '@hcengineering/kafka'
 import { setMetadata } from '@hcengineering/platform'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { readFileSync } from 'fs'
 import { startIndexer as startRating } from './server'
 export * from './calculator'
@@ -36,7 +36,7 @@ export async function start (): Promise<void> {
     process.exit(1)
   }
 
-  setMetadata(serverToken.metadata.Secret, serverSecret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(serverSecret, 'SERVER_SECRET'))
   setMetadata(serverToken.metadata.Service, 'rating')
 
   configureAnalytics('rating', process.env.VERSION ?? '0.7.0')

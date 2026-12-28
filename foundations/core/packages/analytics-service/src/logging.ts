@@ -1,10 +1,13 @@
 //
 // Copyright © 2024 Hardcore Engineering Inc.
 //
-import { MeasureLogger, ParamsType } from '@hcengineering/core'
+import { MeasureLogger, ParamsType, redactForLog } from '@hcengineering/core'
 import { basename, dirname, join } from 'path'
 import winston from 'winston'
 import DailyRotateFile from 'winston-daily-rotate-file'
+
+// Every output of the logger gets the masked copy.
+const redact = winston.format((info) => Object.assign(info, redactForLog({ ...info })))
 
 export class SplitLogger implements MeasureLogger {
   logger: winston.Logger
@@ -17,23 +20,14 @@ export class SplitLogger implements MeasureLogger {
 
     this.logger = winston.createLogger({
       level: process.env.LOG_LEVEL === 'debug' ? 'debug' : 'info',
-      exitOnError: false
+      exitOnError: false,
+      format: redact()
     })
-    const errorPrinter = ({ message, stack, ...rest }: Error): object => ({
-      message,
-      stack,
-      ...rest
-    })
-    const jsonOptions: winston.Logform.JsonOptions = {
-      replacer: (key, value) => {
-        return value instanceof Error ? errorPrinter(value) : value
-      }
-    }
     this.logger.add(
       new DailyRotateFile({
         format: winston.format.combine(
           winston.format.timestamp(),
-          opts.pretty === true ? winston.format.prettyPrint() : winston.format.json(jsonOptions)
+          opts.pretty === true ? winston.format.prettyPrint() : winston.format.json()
         ),
         filename: `${name}-combined-%DATE%.log`,
         auditFile: join(rootDir, `${basename(name)}-audit.log`),
@@ -63,7 +57,7 @@ export class SplitLogger implements MeasureLogger {
         new winston.transports.Console({
           format: winston.format.combine(
             winston.format.timestamp(),
-            winston.format.json(jsonOptions),
+            winston.format.json(),
             winston.format.colorize({ all: true })
           )
         })

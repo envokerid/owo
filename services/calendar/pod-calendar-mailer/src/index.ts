@@ -19,7 +19,7 @@ import { newMetrics } from '@hcengineering/core'
 import { getPlatformQueue } from '@hcengineering/kafka'
 import { setMetadata } from '@hcengineering/platform'
 import { initStatisticsContext, QueueTopic } from '@hcengineering/server-core'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 import config from './config'
 import { eventCreated, eventDeleted, eventMixin, eventUpdated } from './handlers'
@@ -42,7 +42,7 @@ async function main (): Promise<void> {
   })
 
   Analytics.setTag('application', 'calendar-mailer')
-  setMetadata(serverToken.metadata.Secret, config.secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'calendar-mailer')
 
   const queue = getPlatformQueue('calendarMailerService', config.queueRegion)
