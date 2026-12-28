@@ -24,7 +24,7 @@ nvm use                                            # Node 22
 node common/scripts/install-run-rush.js install
 node common/scripts/install-run-rush.js build
 node common/scripts/install-run-rush.js validate   # the dev server's type check needs its output
-.agents/skills/dev-environment/dev-env.sh images   # builds the service images, about 10 minutes
+.agents/skills/dev-environment/dev-env.sh images   # builds the service images, 10 to 20 minutes
 ```
 
 The browser's machine must know `huly.local`. The script prints the address to use; on Linux it is normally `172.17.0.1`. Ask the user to add it, because it needs root:
@@ -66,7 +66,7 @@ ssh $(for p in 8080 8087 3000 3332 3078 4030 8096 4009 4004 1080 4017; do printf
 
 1. `./dev-env.sh status` shows every service running and `200` for both pages.
 2. Open http://huly.local:8080, choose "Sign up", then "Sign up with password". No email is sent. Create a workspace and wait for it to open.
-3. Change visible text in a `.svelte` file under `plugins/`. The page updates in 10 to 20 seconds without a reload. Undo the change.
+3. Change visible text in a `.svelte` file under `plugins/`. The page updates within a minute without a reload. Undo the change.
 
 ## After code changes
 
@@ -90,7 +90,7 @@ Give the options on every `up`; without them the extras are removed again.
 | `SERVER_SECRET is missing a value` | Compose was started by hand. Use the script |
 | `status` says `not running` right after the start | Some services restart a few times until the database and queue answer. Check again after a minute, then read that service's logs |
 | `stream` restarts with `conflicting Schema URL` | It was started without `compose.yaml`, which turns its tracing off |
-| `port is already allocated` | Another copy of the app is running. Stop it if the user agrees, or set `DEV_BIND` |
+| `port is already allocated` | Another copy of the app is running. Stop it if the user agrees, or use another address: `docker network create dev-bind --subnet 172.30.77.0/24 --gateway 172.30.77.1` adds one without root, then `export DEV_BIND=172.30.77.1` for every command |
 | A page or call to `huly.local` fails, but `status` shows `200` | `huly.local` is missing in the hosts file of the browser's machine |
 | Services cannot reach each other with `DEV_BIND=127.0.0.1` | On Linux, containers cannot reach that address. Leave `DEV_BIND` unset |
 | Type errors about missing modules in the dev server | Run `validate` again |
