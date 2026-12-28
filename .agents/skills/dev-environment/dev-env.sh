@@ -43,7 +43,8 @@ dc() {
   docker compose -p "$DEV_PROJECT" --project-directory "$repo/dev" "${files[@]}" "$@"
 }
 
-rush() { (cd "$repo" && node common/scripts/install-run-rush.js "$@"); }
+# Rush fails on any warning, and an old browser list only warns.
+rush() { (cd "$repo" && BROWSERSLIST_IGNORE_OLD_DATA=1 node common/scripts/install-run-rush.js "$@"); }
 
 # image name, folder, Rush package
 images=(
