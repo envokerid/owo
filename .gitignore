@@ -115,5 +115,8 @@ dev/tool/history.json
 ws-tests/docker-compose.override.yml
 .cursor/*
 CLAUDE.md
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/dev-environment/
 skills-lock.json
