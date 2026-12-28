@@ -19,13 +19,13 @@ import { newMetrics } from '@hcengineering/core'
 import { setMetadata } from '@hcengineering/platform'
 import serverClient from '@hcengineering/server-client'
 import { initStatisticsContext } from '@hcengineering/server-core'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 import config from './config'
 import { createServer, listen } from './server'
 
 const setupMetadata = (): void => {
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'payment')
   setMetadata(serverClient.metadata.Endpoint, config.AccountsUrl)
 }

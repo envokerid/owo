@@ -16,6 +16,7 @@ package config
 
 import (
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/pkg/errors"
@@ -65,8 +66,14 @@ func FromEnv() (*Config, error) {
 		result.EndpointURL = nil
 	}
 
-	if !result.Insecure && result.ServerSecret == "" {
+	if !result.Insecure && strings.TrimSpace(result.ServerSecret) == "" {
 		return nil, errors.New("server secret must be provided for secure confgiuration")
+	}
+
+	// Values published in this repository. Anyone can sign a valid token for a service that uses one.
+	switch strings.TrimSpace(result.ServerSecret) {
+	case "secret", "dev-only-token-secret-change-before-deployment":
+		return nil, errors.New("STREAM_SERVER_SECRET must be set to a private value, not to a publicly known default")
 	}
 
 	return &result, nil

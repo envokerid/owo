@@ -20,7 +20,7 @@ import { getPlatformQueue } from '@hcengineering/kafka'
 import { setMetadata } from '@hcengineering/platform'
 import serverClient from '@hcengineering/server-client'
 import { initStatisticsContext, type ConsumerControl } from '@hcengineering/server-core'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 import config from './config'
 import type { ScheduledNotificationMessage } from './types'
@@ -47,7 +47,7 @@ async function main (): Promise<void> {
   })
 
   Analytics.setTag('application', config.ServiceId)
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, config.ServiceId)
   setMetadata(serverClient.metadata.Endpoint, config.AccountsUrl)
 
@@ -95,4 +95,5 @@ async function main (): Promise<void> {
 void main().catch((err) => {
   // eslint-disable-next-line no-console
   console.error(err)
+  process.exit(1)
 })

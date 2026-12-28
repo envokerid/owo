@@ -8,6 +8,7 @@ import {
   nullPromise,
   platformNow,
   platformNowDiff,
+  redactForLog,
   updateMeasure,
   type FullParamsType,
   type MeasureLogger,
@@ -41,6 +42,9 @@ import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics'
 import { NodeSDK } from '@opentelemetry/sdk-node'
 import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-node'
+
+const redactFields = (fields?: Record<string, any>): Record<string, any> =>
+  redactForLog({ ...fields }) as Record<string, any>
 
 class MetricsContext {
   counters = new Map<string, { counter: Gauge, value: 0 }>()
@@ -271,10 +275,10 @@ export class OpenTelemetryMetricsContext implements MeasureContext {
         severityNumber: SeverityNumber.ERROR,
         severityText: 'error',
         context: this.context,
-        body: message,
+        body: redactForLog(message) as string,
         attributes: {
           'service.name': sdkServiceName,
-          ...(args ?? {})
+          ...redactFields(args)
         }
       })
     }
@@ -287,10 +291,10 @@ export class OpenTelemetryMetricsContext implements MeasureContext {
         context: this.context,
         severityNumber: SeverityNumber.INFO,
         severityText: 'info',
-        body: message,
+        body: redactForLog(message) as string,
         attributes: {
           'service.name': sdkServiceName,
-          ...(args ?? {})
+          ...redactFields(args)
         }
       })
     }
@@ -303,10 +307,10 @@ export class OpenTelemetryMetricsContext implements MeasureContext {
         severityNumber: SeverityNumber.WARN,
         severityText: 'warn',
         context: this.context,
-        body: message,
+        body: redactForLog(message) as string,
         attributes: {
           'service.name': sdkServiceName,
-          ...(args ?? {})
+          ...redactFields(args)
         }
       })
     }
@@ -320,10 +324,10 @@ export class OpenTelemetryMetricsContext implements MeasureContext {
         severityNumber: SeverityNumber.DEBUG,
         severityText: 'debug',
         context: this.context,
-        body: message,
+        body: redactForLog(message) as string,
         attributes: {
           'service.name': sdkServiceName,
-          ...(args ?? {})
+          ...redactFields(args)
         }
       })
     }
@@ -506,13 +510,13 @@ export function reportOTELError (error: Error, attributes?: Record<string, any>)
     otlpLogger?.emit({
       severityNumber: SeverityNumber.ERROR,
       severityText: 'error',
-      body: error.message,
+      body: redactForLog(error.message) as string,
       context: context.active(),
       attributes: {
-        ...attributes,
+        ...redactFields(attributes),
         'service.name': sdkServiceName,
         'service.version': sdkServiceVersion,
-        'error.stack': error.stack
+        'error.stack': redactForLog(error.stack ?? '') as string
       }
     })
   }
@@ -528,12 +532,12 @@ export function reportOTEL (
     const otlpLogger = loggerProvider?.getLogger(sdkServiceName, sdkServiceVersion)
     otlpLogger?.emit({
       severityNumber: severity === 'info' ? SeverityNumber.INFO : SeverityNumber.WARN,
-      body: message,
+      body: redactForLog(message) as string,
       severityText: severity,
       timestamp: time,
       context: context.active(),
       attributes: {
-        ...attributes,
+        ...redactFields(attributes),
         'service.name': sdkServiceName,
         'service.version': sdkServiceVersion
       }

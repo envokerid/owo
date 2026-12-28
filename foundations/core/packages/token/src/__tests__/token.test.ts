@@ -15,7 +15,14 @@
 
 import { setMetadata } from '@hcengineering/platform'
 import type { AccountUuid, PersonUuid, WorkspaceUuid } from '@hcengineering/core'
-import { decodeToken, generateToken, isTokenExpired, setApiTokenRevocationChecker, verifyToken } from '../token'
+import {
+  decodeToken,
+  generateToken,
+  isTokenExpired,
+  requireTokenSecret,
+  setApiTokenRevocationChecker,
+  verifyToken
+} from '../token'
 import plugin from '../plugin'
 
 export function decodeTokenPayload (token: string): any {
@@ -117,6 +124,50 @@ describe('generateToken', () => {
 
 const ACCOUNT = '123e4567-e89b-12d3-a456-426614174000' as AccountUuid
 const WORKSPACE = '123e4567-e89b-12d3-a456-426614174001' as WorkspaceUuid
+
+describe('requireTokenSecret', () => {
+  const env = process.env
+  const useEnv = (value: string): void => {
+    process.env = { ...env, NODE_ENV: value }
+  }
+
+  afterEach(() => {
+    process.env = env
+    setMetadata(plugin.metadata.Secret, undefined)
+  })
+
+  it.each(['secret', ' secret ', 'dev-only-token-secret-change-before-deployment'])(
+    'refuses the publicly known value "%s" in production only',
+    (secret) => {
+      useEnv('production')
+      expect(() => requireTokenSecret(secret, 'SERVER_SECRET')).toThrow('SERVER_SECRET must be set to a private value')
+      useEnv('development')
+      expect(requireTokenSecret(secret, 'SERVER_SECRET')).toBe(secret)
+    }
+  )
+
+  it.each([undefined, '', ' '])('refuses a missing or blank value (%p) everywhere', (secret) => {
+    for (const value of ['production', 'development']) {
+      useEnv(value)
+      expect(() => requireTokenSecret(secret, 'SECRET')).toThrow('SECRET must be set to a private value')
+    }
+  })
+
+  it('accepts a private value in production', () => {
+    useEnv('production')
+    expect(requireTokenSecret('private-value', 'SECRET')).toBe('private-value')
+  })
+
+  it('neither signs nor checks tokens in production without a private secret', () => {
+    const token = generateToken(ACCOUNT, WORKSPACE, undefined, 'secret')
+    useEnv('production')
+    for (const secret of [undefined, 'secret']) {
+      setMetadata(plugin.metadata.Secret, secret)
+      expect(() => generateToken(ACCOUNT, WORKSPACE)).toThrow('private value')
+      expect(() => decodeToken(token)).toThrow('private value')
+    }
+  })
+})
 
 describe('isTokenExpired', () => {
   it('is false when exp is absent', () => {

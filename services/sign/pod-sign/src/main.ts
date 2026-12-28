@@ -6,13 +6,13 @@ import { setMetadata } from '@hcengineering/platform'
 import serverClient from '@hcengineering/server-client'
 import { loadBrandingMap } from '@hcengineering/server-core'
 import { storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 
 import config from './config'
 import { createServer, listen } from './server'
 
 const setupMetadata = (): void => {
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'sign')
   setMetadata(serverClient.metadata.Endpoint, config.AccountsUrl)
   setMetadata(serverClient.metadata.UserAgent, config.ServiceID)

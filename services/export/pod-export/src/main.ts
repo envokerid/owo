@@ -16,7 +16,7 @@
 import { newMetrics, type Tx } from '@hcengineering/core'
 import { setMetadata } from '@hcengineering/platform'
 import serverClient from '@hcengineering/server-client'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { storageConfigFromEnv } from '@hcengineering/server-storage'
 import builder, { getModelVersion } from '@hcengineering/model-all'
 import { initStatisticsContext } from '@hcengineering/server-core'
@@ -44,7 +44,7 @@ registerServerPlugins()
 registerStringLoaders()
 
 const setupMetadata = (): void => {
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'export')
   setMetadata(serverClient.metadata.Endpoint, config.AccountsUrl)
   setMetadata(serverClient.metadata.UserAgent, config.ServiceID)

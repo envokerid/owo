@@ -74,6 +74,17 @@ pub struct Config {
     pub loglevel: String,
 }
 
+// Values published in this repository. Anyone can sign a valid token for a service that uses one.
+#[cfg(feature = "auth")]
+const PUBLIC_SECRETS: [&str; 2] = ["secret", "dev-only-token-secret-change-before-deployment"];
+
+#[cfg(feature = "auth")]
+fn is_private_secret(settings: &config::Config) -> bool {
+    settings
+        .get_string("token_secret")
+        .is_ok_and(|value| !value.trim().is_empty() && !PUBLIC_SECRETS.contains(&value.trim()))
+}
+
 pub static CONFIG: LazyLock<Config> = LazyLock::new(|| {
     const DEFAULTS: &str = std::include_str!("config/default.toml");
 
@@ -88,10 +99,15 @@ pub static CONFIG: LazyLock<Config> = LazyLock::new(|| {
 
     let settings = builder
         .add_source(config::Environment::with_prefix("HULY"))
-        .build()
-        .and_then(|c| c.try_deserialize::<Config>());
+        .build();
 
-    match settings {
+    #[cfg(feature = "auth")]
+    if settings.as_ref().is_ok_and(|c| !is_private_secret(c)) {
+        eprintln!("configuration error: HULY_TOKEN_SECRET must be set to a private value, not to a publicly known default");
+        std::process::exit(1);
+    }
+
+    match settings.and_then(|c| c.try_deserialize::<Config>()) {
         Ok(settings) => settings,
         Err(error) => {
             eprintln!("configuration error: {error}");
@@ -99,3 +115,27 @@ pub static CONFIG: LazyLock<Config> = LazyLock::new(|| {
         }
     }
 });
+
+#[cfg(all(test, feature = "auth"))]
+mod tests {
+    use super::*;
+
+    fn settings(secret: Option<&str>) -> config::Config {
+        config::Config::builder()
+            .set_override_option("token_secret", secret)
+            .unwrap()
+            .build()
+            .unwrap()
+    }
+
+    #[test]
+    fn only_a_private_token_secret_is_accepted() {
+        assert!(!is_private_secret(&settings(None)));
+        assert!(!is_private_secret(&settings(Some(" "))));
+        assert!(!is_private_secret(&settings(Some(" secret "))));
+        for value in PUBLIC_SECRETS {
+            assert!(!is_private_secret(&settings(Some(value))));
+        }
+        assert!(is_private_secret(&settings(Some("private-value"))));
+    }
+}

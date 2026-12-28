@@ -372,3 +372,26 @@ describe('connect function', () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
   })
 })
+
+it('should not log the login token when the connection fails', async () => {
+  const log = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const socket = {
+    readyState: ClientSocketReadyState.OPEN,
+    close: jest.fn(),
+    send: jest.fn()
+  } as unknown as ClientSocket
+  const connection = connect(
+    'ws://localhost:3333/login-token',
+    () => {},
+    'test-workspace' as WorkspaceUuid,
+    'test-user' as PersonUuid,
+    { socketFactory: () => socket }
+  )
+  socket.onerror?.(new MockEvent('error') as any)
+
+  expect(log).toHaveBeenCalledTimes(1)
+  expect(log.mock.calls[0]).toContain('localhost:3333')
+  expect(JSON.stringify(log.mock.calls)).not.toContain('login-token')
+  log.mockRestore()
+  await connection.close()
+})

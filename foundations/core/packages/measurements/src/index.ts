@@ -1,5 +1,6 @@
 export * from './context'
 export * from './metrics'
+export * from './redaction'
 export type * from './types'
 
 /**

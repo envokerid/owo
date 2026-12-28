@@ -18,7 +18,7 @@ import { MeasureContext, newMetrics } from '@hcengineering/core'
 import { closeQueue, initQueue } from '@hcengineering/mail-common'
 import { setMetadata } from '@hcengineering/platform'
 import { initStatisticsContext } from '@hcengineering/server-core'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import cors from 'cors'
 import express, { NextFunction, Request, Response } from 'express'
 import { join } from 'path'
@@ -45,7 +45,7 @@ async function main (): Promise<void> {
       )
   })
 
-  setMetadata(serverToken.metadata.Secret, config.secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, config.serviceId)
 
   initQueue(ctx, config.serviceId, baseConfig)
@@ -124,4 +124,5 @@ async function main (): Promise<void> {
 
 void main().catch((err) => {
   console.error(err)
+  process.exit(1)
 })

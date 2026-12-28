@@ -66,6 +66,7 @@ const required: Array<keyof Config> = [
   'ClientID',
   'ClientSecret',
   'PrivateKey',
+  'WebhookSecret',
 
   'CollaboratorURL',
 
@@ -85,7 +86,7 @@ const config: Config = (() => {
     ClientSecret: process.env[envMap.ClientSecret],
     // https://github.com/octokit/auth-app.js/issues/465
     PrivateKey: process.env[envMap.PrivateKey]?.replace(/\\n/g, '\n'),
-    WebhookSecret: process.env[envMap.WebhookSecret] ?? 'secret',
+    WebhookSecret: process.env[envMap.WebhookSecret],
     EnterpriseHostname: process.env[envMap.EnterpriseHostname],
     Port: parseInt(process.env[envMap.Port] ?? '3500'),
     BotName: process.env[envMap.BotName] ?? 'ao-huly-dev[bot]',
@@ -97,7 +98,10 @@ const config: Config = (() => {
     RateLimit: parseInt(process.env[envMap.RateLimit] ?? '25')
   }
 
-  const missingEnv = required.filter((key) => params[key] === undefined).map((key) => envMap[key])
+  // With a blank secret, anyone can sign a webhook.
+  const isMissing = (key: keyof Config): boolean =>
+    params[key] === undefined || (key === 'WebhookSecret' && params.WebhookSecret?.trim() === '')
+  const missingEnv = required.filter(isMissing).map((key) => envMap[key])
 
   if (missingEnv.length > 0) {
     throw Error(`Missing env variables: ${missingEnv.join(', ')}`)

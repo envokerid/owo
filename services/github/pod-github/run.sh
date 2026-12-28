@@ -1,8 +1,9 @@
 export APP_ID="$POD_GITHUB_APPID"
 export CLIENT_ID="$POD_GITHUB_CLIENTID"
 export CLIENT_SECRET="$POD_GITHUB_CLIENT_SECRET"
+export WEBHOOK_SECRET="$POD_GITHUB_WEBHOOK_SECRET"
 export PRIVATE_KEY="$POD_GITHUB_PRIVATE_KEY"
-export SERVER_SECRET=secret
+: "${SERVER_SECRET:?Set it to the value your local stack uses}"
 export ACCOUNTS_URL=http://localhost:3000
 export COLLABORATOR_URL=ws://huly.local:3078
 export STORAGE_CONFIG="datalake|http://huly.local:4030"

@@ -1,8 +1,6 @@
 bind_port = 8099
 bind_host = "0.0.0.0"
 
-token_secret = "secret"
-
 backend = "redis"
 redis_urls = "redis://huly.local:6379"
 redis_password = "<invalid>"

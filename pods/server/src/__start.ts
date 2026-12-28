@@ -22,7 +22,7 @@ import serverCore, {
 } from '@hcengineering/server-core'
 import serverNotification from '@hcengineering/server-notification'
 import { storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 import { start } from '.'
 import { profileStart, profileStop } from './profiler'
@@ -79,7 +79,7 @@ const lastNameFirst = process.env.LAST_NAME_FIRST === 'true'
 setMetadata(contactPlugin.metadata.LastNameFirst, lastNameFirst)
 setMetadata(serverCore.metadata.FrontUrl, config.frontUrl)
 setMetadata(serverCore.metadata.FilesUrl, config.filesUrl)
-setMetadata(serverToken.metadata.Secret, config.serverSecret)
+setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.serverSecret, 'SERVER_SECRET'))
 setMetadata(serverToken.metadata.Service, 'transactor')
 setMetadata(serverNotification.metadata.MailUrl, config.mailUrl ?? '')
 setMetadata(serverNotification.metadata.MailAuthToken, config.mailAuthToken)

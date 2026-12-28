@@ -20,7 +20,7 @@ import { getIntegrationClient } from '@hcengineering/integration-client'
 import { setMetadata } from '@hcengineering/platform'
 import serverClient, { extractToken, getAccountClient, readToken } from '@hcengineering/server-client'
 import { initStatisticsContext } from '@hcengineering/server-core'
-import serverToken, { decodeToken } from '@hcengineering/server-token'
+import serverToken, { decodeToken, requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 
 import { AuthController } from './auth'
@@ -51,7 +51,7 @@ export const main = async (): Promise<void> => {
 
   setMetadata(serverClient.metadata.Endpoint, config.AccountsURL)
   setMetadata(serverClient.metadata.UserAgent, config.ServiceID)
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'calendar')
 
   const accountClient = getAccountClient(getServiceToken())

@@ -18,7 +18,7 @@ import { MeasureContext } from '@hcengineering/core'
 import { setMetadata } from '@hcengineering/platform'
 import { StorageConfiguration } from '@hcengineering/server-core'
 import { buildStorageFromConfig, storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { start } from '.'
 
 export function startFront (ctx: MeasureContext, extraConfig?: Record<string, string | undefined>): void {
@@ -125,7 +125,7 @@ export function startFront (ctx: MeasureContext, extraConfig?: Record<string, st
 
   const datalakeUrl = process.env.DATALAKE_URL
 
-  setMetadata(serverToken.metadata.Secret, serverSecret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(serverSecret, 'SERVER_SECRET'))
   setMetadata(serverToken.metadata.Service, 'front')
 
   const storageConfig: StorageConfiguration = storageConfigFromEnv()
@@ -159,7 +159,7 @@ export function startFront (ctx: MeasureContext, extraConfig?: Record<string, st
     hulylakeUrl,
     datalakeUrl
   }
-  console.log('Starting Front service with', config)
+  console.log('Starting Front service', { port: SERVER_PORT, version, modelVersion })
   const shutdown = start(ctx, config, SERVER_PORT, extraConfig)
 
   const close = (): void => {

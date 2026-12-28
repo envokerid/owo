@@ -14,7 +14,7 @@ pub struct Config {
 pub static CONFIG: LazyLock<Config> = LazyLock::new(|| {
     let config = tanu::get_config();
 
-    let secret = SecretString::from("secret");
+    let secret = SecretString::from(std::env::var("HULY_TOKEN_SECRET").expect("HULY_TOKEN_SECRET must be set to the value the service uses"));
 
     let workspace = uuid!("dc06ad17-58af-4166-beca-48e40c990d51");
     let workspace_invalid = uuid!("2f52775a-57a1-4fc1-aa90-d6cde40d4b5a");

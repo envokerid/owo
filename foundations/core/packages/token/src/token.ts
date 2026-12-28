@@ -45,8 +45,26 @@ export class TokenError extends Error {
   }
 }
 
+/** Values published in this repository. Anyone can sign a valid token for a service that uses one. */
+const publicSecrets = ['secret', 'dev-only-token-secret-change-before-deployment']
+
+/**
+ * Returns the token secret, or throws if it is blank or publicly known. Call it before a service starts.
+ * Published values are accepted outside production, for local runs. The service images set NODE_ENV=production.
+ * @public
+ */
+export function requireTokenSecret (secret: string | undefined, variable: string): string {
+  // Read through a variable: esbuild replaces process.env.NODE_ENV with a constant when it builds the package.
+  const env = process.env
+  const value = secret?.trim() ?? ''
+  if (value === '' || (env.NODE_ENV === 'production' && publicSecrets.includes(value))) {
+    throw new TokenError(`${variable} must be set to a private value, not to a publicly known default`)
+  }
+  return secret as string
+}
+
 const getSecret = (): string => {
-  return getMetadata(serverPlugin.metadata.Secret) ?? 'secret'
+  return requireTokenSecret(getMetadata(serverPlugin.metadata.Secret) ?? 'secret', 'The token secret')
 }
 
 /**

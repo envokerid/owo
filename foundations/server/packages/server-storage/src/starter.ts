@@ -41,9 +41,9 @@ export function storageConfigFromEnv (configEnv?: string): StorageConfiguration 
 
 export function parseStorageEnv (storageEnv: string, storageConfig: StorageConfiguration): void {
   const storages = storageEnv.split(';')
-  for (const st of storages) {
+  for (const [index, st] of storages.entries()) {
     if (st.trim().length === 0 || !st.includes('|')) {
-      throw new Error('Invalid storage config:' + st)
+      throw new Error(`Invalid storage config at entry ${index + 1}`)
     }
     let [kindName, url] = st.split('|')
     let [kind, name] = kindName.split(',')
@@ -70,7 +70,7 @@ export function parseStorageEnv (storageEnv: string, storageConfig: StorageConfi
     })
 
     if (storageConfig.storages.find((it) => it.name === config.name) !== undefined) {
-      throw new Error(`Duplicated storage name ${config.name}, skipping config:${st}`)
+      throw new Error(`Duplicated storage name ${config.name} at entry ${index + 1}`)
     }
     storageConfig.storages.push(config)
     storageConfig.default = config.name

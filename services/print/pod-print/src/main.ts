@@ -4,14 +4,14 @@
 
 import { setMetadata } from '@hcengineering/platform'
 import serverCore from '@hcengineering/server-core'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 
 import { storageConfigFromEnv } from '@hcengineering/server-storage'
 import config from './config'
 import { createServer, listen } from './server'
 
 const setupMetadata = (): void => {
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, 'print')
   setMetadata(serverCore.metadata.FrontUrl, config.FrontUrl)
 }

@@ -31,7 +31,7 @@ Go to _Settings/Developer settings/GitHub Apps_
 Go to https://smee.io/ and click _Start a new channel_
 
 * Use the provided Webhook Proxy URL as Webhook URL. Referred as _WEBHOOK_URL_ later in the document.
-* Webhook secret is: `secret`
+* Choose a long random webhook secret, for example with `openssl rand -hex 32`. Referred as _POD_GITHUB_WEBHOOK_SECRET_ later in the document.
 * Keep Webhook Active checked.
 
 #### Configure permissions for the app:
@@ -82,6 +82,7 @@ smee -u {WEBHOOK_URL} -t http://localhost:3500/api/webhook
 * "APP_ID": "{POD_GITHUB_APPID}"  <— Numeric ID of the new application
 * "CLIENT_ID": "{POD_GITHUB_CLIENTID}" <—- Client ID from the new application
 * "CLIENT_SECRET": "{POD_GITHUB_CLIENT_SECRET}" <—- Client Secret from the new application
+* "WEBHOOK_SECRET": "{POD_GITHUB_WEBHOOK_SECRET}" <—- Webhook secret from the new application
 * "PRIVATE_KEY": "{POD_GITHUB_PRIVATE_KEY}" <—- PK from the new application
 
 _Note: PK value format: "-----BEGIN RSA PRIVATE KEY-----\n {ACTUAL_KEY_WO_LINE_BREAKS}\n-----END RSA PRIVATE KEY-----_

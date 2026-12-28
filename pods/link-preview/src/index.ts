@@ -18,7 +18,7 @@ import { configureAnalytics, createOpenTelemetryMetricsContext, SplitLogger } fr
 import { newMetrics } from '@hcengineering/core'
 import { setMetadata } from '@hcengineering/platform'
 import { initStatisticsContext } from '@hcengineering/server-core'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { join } from 'path'
 
 import config from './config'
@@ -27,7 +27,7 @@ import { createServer, listen } from './server'
 const application = config.ServiceID
 
 const setupMetadata = (): void => {
-  setMetadata(serverToken.metadata.Secret, config.Secret)
+  setMetadata(serverToken.metadata.Secret, requireTokenSecret(config.Secret, 'SECRET'))
   setMetadata(serverToken.metadata.Service, config.ServiceID)
 }
 
@@ -79,4 +79,5 @@ async function main (): Promise<void> {
 
 void main().catch((err) => {
   console.error(err)
+  process.exit(1)
 })

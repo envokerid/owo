@@ -24,7 +24,7 @@ import { getPlatformQueue } from '@hcengineering/kafka'
 import { setMetadata } from '@hcengineering/platform'
 import { createRekoniAdapter, type FulltextDBConfiguration } from '@hcengineering/server-indexer'
 import { buildStorageFromConfig, storageConfigFromEnv } from '@hcengineering/server-storage'
-import serverToken from '@hcengineering/server-token'
+import serverToken, { requireTokenSecret } from '@hcengineering/server-token'
 import { readFileSync } from 'fs'
 import { startIndexer } from './server'
 
@@ -36,7 +36,7 @@ if (serverSecret === undefined) {
   process.exit(1)
 }
 
-setMetadata(serverToken.metadata.Secret, serverSecret)
+setMetadata(serverToken.metadata.Secret, requireTokenSecret(serverSecret, 'SERVER_SECRET'))
 setMetadata(serverToken.metadata.Service, 'fulltext')
 
 configureAnalytics('fulltext', process.env.VERSION ?? '0.7.0')
