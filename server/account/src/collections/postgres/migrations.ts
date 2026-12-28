@@ -84,7 +84,8 @@ export function getMigrations (ns: string, flavor: DBFlavor): [string, string][]
     getV24Migration(ns, flavor),
     getV25Migration(ns, flavor),
     getV26Migration(ns, flavor),
-    getV27Migration(ns, flavor)
+    getV27Migration(ns, flavor),
+    getTfaAttemptsMigration(ns, flavor)
   ]
 }
 
@@ -837,6 +838,20 @@ function getV27Migration (ns: string, flavor: DBFlavor): [string, string] {
 
     CREATE INDEX IF NOT EXISTS api_tokens_expires_on_idx
     ON ${ns}.api_tokens (expires_on);
+    `
+  ]
+}
+
+// Added in this repository. The key has no version number, so it cannot clash with one added upstream.
+function getTfaAttemptsMigration (ns: string, flavor: DBFlavor): [string, string] {
+  const types = dbTypes[flavor]
+  return [
+    'account_db_owo_add_tfa_attempts',
+    `
+    ALTER TABLE ${ns}.account
+    ADD COLUMN IF NOT EXISTS tfa_attempts ${types.int4} NOT NULL DEFAULT 0;
+    ALTER TABLE ${ns}.account
+    ADD COLUMN IF NOT EXISTS tfa_locked_until BIGINT NOT NULL DEFAULT 0;
     `
   ]
 }
