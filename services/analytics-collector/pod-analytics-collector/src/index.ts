@@ -19,4 +19,5 @@ import { main } from './main'
 config()
 void main().catch((err) => {
   console.error('Error occurred while starting the application:', err)
+  process.exit(1)
 })
