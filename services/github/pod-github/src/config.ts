@@ -98,7 +98,10 @@ const config: Config = (() => {
     RateLimit: parseInt(process.env[envMap.RateLimit] ?? '25')
   }
 
-  const missingEnv = required.filter((key) => params[key] === undefined).map((key) => envMap[key])
+  // With a blank secret, anyone can sign a webhook.
+  const isMissing = (key: keyof Config): boolean =>
+    params[key] === undefined || (key === 'WebhookSecret' && params.WebhookSecret?.trim() === '')
+  const missingEnv = required.filter(isMissing).map((key) => envMap[key])
 
   if (missingEnv.length > 0) {
     throw Error(`Missing env variables: ${missingEnv.join(', ')}`)
